@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FieldPost Everywhere — UX Flow</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --color-background-primary:#ffffff;
+    --color-background-secondary:#f5f5f3;
+    --color-background-tertiary:#eeede8;
+    --color-background-info:#e6f1fb;
+    --color-background-success:#eaf3de;
+    --color-background-warning:#faeeda;
+    --color-background-danger:#fcebeb;
+    --color-text-primary:#1a1a18;
+    --color-text-secondary:#5f5e5a;
+    --color-text-tertiary:#888780;
+    --color-text-info:#185FA5;
+    --color-text-success:#3B6D11;
+    --color-text-warning:#BA7517;
+    --color-text-danger:#A32D2D;
+    --color-border-tertiary:rgba(0,0,0,0.12);
+    --color-border-secondary:rgba(0,0,0,0.22);
+    --color-border-primary:rgba(0,0,0,0.32);
+    --color-border-info:#378ADD;
+    --color-border-success:#639922;
+    --color-border-warning:#EF9F27;
+    --color-border-danger:#E24B4A;
+    --border-radius-md:8px;
+    --border-radius-lg:12px;
+    --border-radius-xl:16px;
+    --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --color-background-primary:#1c1c1a;
+      --color-background-secondary:#252523;
+      --color-background-tertiary:#2c2c2a;
+      --color-background-info:#0c447c;
+      --color-background-success:#27500a;
+      --color-background-warning:#633806;
+      --color-background-danger:#791f1f;
+      --color-text-primary:#f0efe8;
+      --color-text-secondary:#b4b2a9;
+      --color-text-tertiary:#888780;
+      --color-text-info:#85B7EB;
+      --color-text-success:#97C459;
+      --color-text-warning:#FAC775;
+      --color-text-danger:#F09595;
+      --color-border-tertiary:rgba(255,255,255,0.1);
+      --color-border-secondary:rgba(255,255,255,0.2);
+      --color-border-primary:rgba(255,255,255,0.3);
+    }
+  }
+  body{
+    font-family:var(--font-sans);
+    background:var(--color-background-tertiary);
+    min-height:100vh;
+    padding:32px 16px 48px;
+    color:var(--color-text-primary);
+  }
+  .page-wrap{max-width:820px;margin:0 auto}
+  .page-header{margin-bottom:28px}
+  .page-header h1{font-size:22px;font-weight:500;margin-bottom:4px}
+  .page-header p{font-size:14px;color:var(--color-text-secondary)}
+  .card{background:var(--color-background-primary);border-radius:var(--border-radius-xl);border:0.5px solid var(--color-border-tertiary);padding:20px 22px}
+
+  /* browser frame */
+  .fpb{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);overflow:hidden}
+  .fpc{background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px;padding:0 12px;height:38px;flex-shrink:0}
+  .fpurl{flex:1;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:3px 10px;font-size:11px;color:var(--color-text-secondary);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .fpicon{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;transition:all 0.2s}
+  .fpicon.off{background:var(--color-background-secondary);color:var(--color-text-tertiary);border:0.5px solid var(--color-border-tertiary)}
+  .fpicon.on{background:#1A4F8A;color:white}
+  .fppage{display:flex;height:440px}
+  .fpetsy{flex:1;overflow-y:auto;padding:14px;min-width:0;background:var(--color-background-primary)}
+  .fpetsy label{display:block;font-size:11px;color:var(--color-text-secondary);margin:8px 0 3px;font-weight:500}
+  .fpetsy input{width:100%;box-sizing:border-box;font-size:12px;padding:5px 7px;background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md)}
+  .fpetsy textarea{width:100%;box-sizing:border-box;font-size:12px;resize:none;padding:6px 7px;line-height:1.5;background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md)}
+  .fpwrap{overflow:hidden;transition:width 0.28s ease;border-left:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+  .fppanel{width:360px;height:440px;display:flex;flex-direction:column;background:var(--color-background-primary)}
+  .fphead{background:#0D1C3B;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .fpbody{flex:1;overflow-y:auto;padding:13px}
+  .fpfoot{padding:10px 14px;border-top:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+  .fpbtn{width:100%;padding:9px 12px;border:none;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer;color:white}
+  .fpbtn.bl{background:#185FA5}.fpbtn.am{background:#BA7517}.fpbtn.gr{background:#3B6D11}
+  .fpbtn:disabled{opacity:0.45;cursor:default}
+  .fpbadge{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 8px;border-radius:20px}
+  .bsuc{background:var(--color-background-success);color:var(--color-text-success)}
+  .binf{background:var(--color-background-info);color:var(--color-text-info)}
+  .bwrn{background:var(--color-background-warning);color:var(--color-text-warning)}
+  .flbl{font-size:10px;color:var(--color-text-tertiary);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin:0 0 4px}
+  .fout{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;border:0.5px solid var(--color-border-tertiary)}
+  .fpdot{width:6px;height:6px;border-radius:50%;background:#185FA5;animation:fpp 1.2s ease-in-out infinite}
+  .fpdot:nth-child(2){animation-delay:.2s}.fpdot:nth-child(3){animation-delay:.4s}
+  @keyframes fpp{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
+  .fpann{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:1.55;color:var(--color-text-secondary)}
+  .fpnum{min-width:18px;height:18px;border-radius:50%;background:#185FA5;color:white;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0;margin-top:1px}
+  .fpspec{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px}
+  .fpspec h4{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin:0 0 7px;text-transform:uppercase;letter-spacing:.04em}
+  .fpspec p,.fpspec li{font-size:12px;color:var(--color-text-secondary);line-height:1.7;margin:0}
+  .fpspec ul{padding-left:14px;margin:0}
+  .fpsdot{width:7px;height:7px;border-radius:50%;background:var(--color-border-secondary);transition:all .2s;cursor:pointer}
+  .fpsdot.cur{background:#185FA5;width:18px;border-radius:4px}
+  .fpsdot.done{background:var(--color-border-primary)}
+  .fphi{border:1.5px solid var(--color-border-info)!important}
+  .fpfill{border:1.5px solid var(--color-border-success)!important;background:var(--color-background-success)!important}
+  .fptag{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);color:var(--color-text-tertiary);display:inline-block}
+  .nav-btn{padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:13px;cursor:pointer;color:var(--color-text-primary)}
+  .nav-btn:disabled{opacity:0.3;cursor:default}
+  .nav-btn:hover:not(:disabled){background:var(--color-background-tertiary)}
+  .ta-relative{position:relative}
+  .ta-label{display:none;position:absolute;top:-18px;right:0;font-size:9px;color:var(--color-text-info);font-weight:500}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:600px){
+    .split{grid-template-columns:1fr}
+    .fppage{height:auto;flex-direction:column}
+    .fppanel{width:100%!important;height:auto}
+    .fpwrap{width:100%!important;border-left:none;border-top:0.5px solid var(--color-border-tertiary)}
+    .fpetsy{height:260px}
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="page-header">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div style="width:28px;height:28px;border-radius:5px;background:#185FA5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:white">FP</div>
+      <span style="font-size:13px;color:var(--color-text-secondary);font-weight:500">FieldPost Everywhere</span>
+    </div>
+    <h1>User Interaction Flow</h1>
+    <p>8-step UX walkthrough — from empty Etsy listing to authentic voice content injected</p>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px" id="st-title">Step 1 of 8 — Context</div>
+        <div style="font-size:13px;color:var(--color-text-secondary)" id="st-sub">User on Etsy product listing page</div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;padding-top:4px" id="st-dots"></div>
+    </div>
+
+    <div class="fpb" style="margin-bottom:14px">
+      <div class="fpc">
+        <div style="display:flex;gap:4px">
+          <div style="width:9px;height:9px;border-radius:50%;background:#E24B4A"></div>
+          <div style="width:9px;height:9px;border-radius:50%;background:#EF9F27"></div>
+          <div style="width:9px;height:9px;border-radius:50%;background:#639922"></div>
+        </div>
+        <div class="fpurl">etsy.com/listing/new</div>
+        <div style="display:flex;gap:4px;align-items:center">
+          <div style="width:16px;height:16px;border-radius:3px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--color-text-tertiary)">G</div>
+          <div class="fpicon off" id="fp-icon">FP</div>
+        </div>
+      </div>
+      <div class="fppage">
+        <div class="fpetsy" id="etsy-pane">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px;padding-bottom:10px;border-bottom:0.5px solid var(--color-border-tertiary)">
+            <span style="font-size:15px;font-weight:700;color:#E24B4A;letter-spacing:-0.5px">etsy</span>
+            <span style="font-size:10px;color:var(--color-text-tertiary)">Seller Hub · Add listing</span>
+          </div>
+          <label>Title</label>
+          <input type="text" value="Handmade Ceramic Mug — Morning Ritual Series" readonly>
+          <div style="display:flex;align-items:baseline;justify-content:space-between">
+            <label>Product description</label>
+            <span style="font-size:9px;color:var(--color-text-tertiary)">required</span>
+          </div>
+          <div class="ta-relative">
+            <textarea id="etsy-ta" rows="8" readonly placeholder="Tell buyers about your item..."></textarea>
+            <div class="ta-label" id="ta-label">target injection field</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <div><label>Price</label><input type="text" value="$42.00" readonly></div>
+            <div><label>Quantity</label><input type="text" value="3" readonly></div>
+          </div>
+        </div>
+        <div class="fpwrap" id="fp-wrap" style="width:0">
+          <div class="fppanel">
+            <div class="fphead">
+              <div style="width:18px;height:18px;border-radius:3px;background:#185FA5;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:500;color:white;flex-shrink:0">FP</div>
+              <div style="color:white;font-size:12px;font-weight:500;flex:1">FieldPost Everywhere</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.35);cursor:pointer">✕</div>
+            </div>
+            <div class="fpbody" id="panel-body"></div>
+            <div class="fpfoot" id="panel-foot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" id="step-type-row"></div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px" id="annots"></div>
+
+    <div class="split" id="spec-area"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px">
+      <button class="nav-btn" onclick="go(-1)" id="prev-btn">← Previous</button>
+      <span style="font-size:12px;color:var(--color-text-tertiary)" id="step-counter">1 / 8</span>
+      <button class="nav-btn" onclick="go(1)" id="next-btn">Next →</button>
+    </div>
+
+  </div>
+
+  <div style="font-size:11px;color:var(--color-text-tertiary);text-align:center">FieldPost Everywhere — UX Flow · Internal team mockup · Not for distribution</div>
+
+</div>
+
+<script>
+const EDITED="Each Morning Ritual mug is thrown on the wheel in my small studio — no two are exactly alike. The 12oz size sits comfortably in both hands, with a natural thumb-rest ridge that evolved after years of wheel-throwing.\n\nThis glaze shifts from deep slate to dusty sage in different light, fired to cone 6 for durability. Made to be used every morning, not displayed.";
+
+const steps=[
+{
+  title:"Step 1 of 8 — Context",sub:"User on Etsy product listing page",icon:"off",panel:false,etsy:"empty",taLabel:false,
+  tags:["Wireframe","Browser state"],
+  body:`<div style="text-align:center;padding:50px 16px;color:var(--color-text-tertiary)"><div style="font-size:28px;margin-bottom:8px;opacity:0.3">FP</div><div style="font-size:11px">Panel not yet activated</div><div style="font-size:10px;margin-top:4px;opacity:0.7">Click the FP icon to open</div></div>`,
+  foot:"",
+  ann:[
+    {n:1,t:"Product description textarea — empty, awaiting input. This is the injection target."},
+    {n:2,t:"FieldPost FP icon in browser toolbar — inactive gray state. Extension is loaded but dormant."},
+    {n:3,t:"Extension passively detects page context (Etsy product form) on page load."}
+  ],
+  spec:"User arrives at Etsy's product listing creation form. The product description textarea is empty and active. The FieldPost browser extension icon is visible in the toolbar in its inactive/gray state. The extension has silently read the page context (platform: Etsy, field type: product description, product title) but has not yet been triggered by the user.",
+  comps:["Etsy product creation form","Product title input (pre-filled)","Product description textarea (empty, placeholder text visible)","Price and quantity fields","FieldPost toolbar icon — inactive state","Passive context detection (background, no UI)"]
+},
+{
+  title:"Step 2 of 8 — Activation",sub:"User clicks the FieldPost icon in the browser toolbar",icon:"on",panel:false,etsy:"empty",taLabel:false,
+  tags:["Interaction","Trigger"],
+  body:`<div style="text-align:center;padding:50px 16px;color:var(--color-text-tertiary)"><div style="font-size:11px">Activating panel...</div><div style="display:flex;justify-content:center;gap:5px;margin-top:12px"><div class="fpdot"></div><div class="fpdot"></div><div class="fpdot"></div></div></div>`,
+  foot:"",
+  ann:[
+    {n:1,t:"FP icon transitions from gray to active blue on click — visible state change."},
+    {n:2,t:"Click fires context read: platform = Etsy, field = product description, title extracted."},
+    {n:3,t:"Panel open animation begins (slides right-to-left into view at 360px)."}
+  ],
+  spec:"User clicks the FieldPost browser extension icon. The icon immediately transitions from inactive gray to active blue. The extension performs a context read of the current page — capturing the platform (Etsy), the focused or available input field (product description), and the product title. Panel open animation begins.",
+  comps:["FieldPost toolbar icon — active/blue state","Click interaction handler","Context read on activation (platform, field, product title)","Panel slide-in animation trigger (right-to-left, 360px)"]
+},
+{
+  title:"Step 3 of 8 — Panel Opens",sub:"FieldPost sidebar injects as a floating panel",icon:"on",panel:true,etsy:"empty",taLabel:true,
+  tags:["Panel","UVP Status","Context Detection"],
+  body:`<div>
+    <div style="display:flex;align-items:center;gap:5px;margin-bottom:12px;flex-wrap:wrap">
+      <div class="fpbadge bsuc">● Voice active</div>
+      <div class="fpbadge binf">Etsy detected</div>
+    </div>
+    <div class="flbl">Your voice profile</div>
+    <div class="fout" style="margin-bottom:11px">
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px">Mariah's UVP</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);line-height:1.5">Warm, direct, craft-forward. First-person. No marketing clichés.</div>
+    </div>
+    <div class="flbl">Context detected</div>
+    <div class="fout" style="margin-bottom:11px">
+      <div style="font-size:11px;color:var(--color-text-secondary)">Platform: <strong style="color:var(--color-text-primary)">Etsy Seller Hub</strong></div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Field: <strong style="color:var(--color-text-primary)">Product description</strong></div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Product: <strong style="color:var(--color-text-primary)">Handmade Ceramic Mug</strong></div>
+    </div>
+    <div class="flbl">Tools (optional)</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <div class="fpbadge binf" style="cursor:pointer">Tone</div>
+      <div class="fpbadge bwrn" style="cursor:pointer">Length</div>
+      <div class="fpbadge bsuc" style="cursor:pointer">SEO</div>
+    </div>
+  </div>`,
+  foot:`<button class="fpbtn bl">Write my description →</button>`,
+  ann:[
+    {n:1,t:"Panel slides in at 360px from the right — injected into the browser as a floating sidebar."},
+    {n:2,t:"Voice active badge confirms the user's UVP is loaded and ready."},
+    {n:3,t:"Context detection card auto-populates platform, field type, and product name."},
+    {n:4,t:"Tool chips (Tone, Length, SEO) allow optional adjustments before generation."},
+    {n:5,t:"Primary CTA — 'Write my description' proceeds to the draft input step."}
+  ],
+  spec:"The FieldPost panel animates in from the right as a 360px floating sidebar. It surfaces three key sections: (1) UVP status badges confirming the voice profile is active and the platform is recognized, (2) an auto-populated context card showing platform, field type, and product name, (3) optional tool chips for tone, length, and SEO adjustments. Primary CTA proceeds to draft input.",
+  comps:["Panel container — 360px sidebar, animated slide-in","Voice active badge + Etsy detected badge","UVP summary card (name + style description)","Context detection card (platform / field / product)","Tool chips: Tone, Length, SEO (optional)","'Write my description' primary CTA button"]
+},
+{
+  title:"Step 4 of 8 — Draft Input",sub:"User types raw content notes in the panel",icon:"on",panel:true,etsy:"empty",taLabel:true,
+  tags:["Panel","User Input"],
+  body:`<div>
+    <div class="flbl">Your idea (raw notes)</div>
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:7px;line-height:1.5">Type your draft — keywords, fragments, bullet points. FieldPost handles the rest.</div>
+    <textarea rows="8" style="width:100%;box-sizing:border-box;font-size:12px;resize:none;padding:8px;line-height:1.55;background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md)" readonly>handmade ceramic mug 12oz good for morning coffee unique glaze my studio wheel thrown each one different thumb rest feels good in hand</textarea>
+    <div style="display:flex;justify-content:space-between;margin-top:4px">
+      <span style="font-size:10px;color:var(--color-text-tertiary)">119 chars</span>
+      <span style="font-size:10px;color:var(--color-text-tertiary)">keywords + feel = better output</span>
+    </div>
+  </div>`,
+  foot:`<button class="fpbtn bl">Generate in my voice →</button>`,
+  ann:[
+    {n:1,t:"Draft textarea in panel — user types raw keywords, notes, or stream-of-thought here."},
+    {n:2,t:"No formatting required — UVP engine handles structure and voice."},
+    {n:3,t:"Character counter gives lightweight feedback on input length."},
+    {n:4,t:"'Generate in my voice' submits raw input + UVP context to the processing engine."}
+  ],
+  spec:"The panel shows a draft input textarea. User types raw product notes — no polished writing needed. Keywords, sentence fragments, and bullet points all work as input. A character counter provides light feedback below the field. Helper tip text guides toward better inputs. 'Generate in my voice' submits draft content alongside the UVP context.",
+  comps:["Draft input textarea (panel-scoped, no styling required of user)","Character counter (below field)","Helper tip text (tone guidance)","'Generate in my voice' primary CTA","Back/change tools secondary link (optional)"]
+},
+{
+  title:"Step 5 of 8 — Processing",sub:"UVP engine applies the user's voice profile",icon:"on",panel:true,etsy:"empty",taLabel:true,
+  tags:["Panel","Loading State"],
+  body:`<div style="text-align:center;padding:24px 16px">
+    <div style="display:flex;justify-content:center;gap:6px;margin-bottom:16px"><div class="fpdot"></div><div class="fpdot"></div><div class="fpdot"></div></div>
+    <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Applying your voice profile...</div>
+    <div style="font-size:11px;color:var(--color-text-secondary);line-height:1.7">Analyzing UVP style patterns<br>Rewriting for Etsy product context<br>Checking voice consistency</div>
+    <div class="fout" style="margin-top:18px;text-align:left">
+      <div class="flbl">Using voice profile</div>
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-primary)">Mariah's UVP</div>
+    </div>
+  </div>`,
+  foot:`<button class="fpbtn bl" disabled>Generating...</button>`,
+  ann:[
+    {n:1,t:"3-dot pulse animation signals async UVP processing is underway."},
+    {n:2,t:"Processing stages shown as status text — not a progress bar."},
+    {n:3,t:"Active voice profile name surfaced for user confidence."},
+    {n:4,t:"CTA button is disabled to prevent duplicate submissions during processing."}
+  ],
+  spec:"After submission, the panel transitions to a processing state. Animated dots indicate async activity. Three processing checkpoint labels are shown as text (analyzing style, rewriting for context, checking consistency). No progress bar — clean dot animation only. The active UVP name is shown for reassurance. CTA is disabled until processing completes.",
+  comps:["3-dot pulse animation (processing indicator, CSS only)","Status text — 3 processing checkpoint messages","Active UVP name confirmation card","CTA button — disabled/grayed state","Cancel action link (optional secondary)"]
+},
+{
+  title:"Step 6 of 8 — Output Returned",sub:"Authentic content generated and displayed in panel",icon:"on",panel:true,etsy:"empty",taLabel:true,
+  tags:["Panel","Generated Content"],
+  body:`<div>
+    <div style="display:flex;align-items:center;gap:5px;margin-bottom:10px;flex-wrap:wrap">
+      <div class="fpbadge bsuc">● Sounds like you</div>
+      <div class="fpbadge binf">Etsy-optimized</div>
+    </div>
+    <div class="flbl">Generated content</div>
+    <div class="fout" style="font-size:12px;line-height:1.65;color:var(--color-text-primary)">
+      Each Morning Ritual mug is thrown on the wheel in my small studio — no two are exactly alike. The 12oz size sits comfortably in both hands, with a thumb-rest ridge that evolved after years of making mugs I actually wanted to drink from every morning.<br><br>
+      This particular glaze shifts from deep slate to dusty sage depending on the light, fired to cone 6 for durability. Made to be used daily, not stored in a cabinet.
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:5px">
+      <span style="font-size:10px;color:var(--color-text-tertiary)">Voice match: strong</span>
+      <span style="font-size:10px;color:var(--color-text-info);cursor:pointer">↻ Regenerate</span>
+    </div>
+  </div>`,
+  foot:`<button class="fpbtn am">Edit this content →</button>`,
+  ann:[
+    {n:1,t:"'Sounds like you' badge confirms strong voice match from UVP engine."},
+    {n:2,t:"Output block is read-only — user reviews before entering edit mode."},
+    {n:3,t:"Voice match strength indicator (strong / moderate / weak) shown below content."},
+    {n:4,t:"Regenerate link allows re-run without returning to draft input."},
+    {n:5,t:"Amber CTA 'Edit this content' transitions panel to editable mode."}
+  ],
+  spec:"Generated content is displayed in a read-only output block. A 'Sounds like you' badge confirms voice match success. A platform badge 'Etsy-optimized' shows context was applied. Voice match strength is shown as a text indicator below the output. User can regenerate or proceed to light editing via the amber CTA button.",
+  comps:["Output display block — read-only, styled","'Sounds like you' voice match badge","'Etsy-optimized' platform context badge","Voice match strength indicator (strong/moderate/weak)","Regenerate action link (secondary)","'Edit this content' amber CTA button"]
+},
+{
+  title:"Step 7 of 8 — Light Editing",sub:"User refines content and prepares to publish",icon:"on",panel:true,etsy:"empty",taLabel:true,
+  tags:["Panel","Edit Mode","Primary CTA"],
+  body:`<div>
+    <div style="display:flex;align-items:center;gap:5px;margin-bottom:10px">
+      <div class="fpbadge bwrn">Editing mode</div>
+      <span style="font-size:10px;color:var(--color-text-tertiary)">2 edits made</span>
+    </div>
+    <div class="flbl">Edit your content</div>
+    <textarea rows="9" style="width:100%;box-sizing:border-box;font-size:12px;line-height:1.6;padding:8px;resize:none;background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md)" readonly>Each Morning Ritual mug is thrown on the wheel in my small studio — no two are exactly alike. The 12oz size sits comfortably in both hands, with a natural thumb-rest ridge that evolved after years of wheel-throwing.\n\nThis glaze shifts from deep slate to dusty sage in different light, fired to cone 6 for durability. Made to be used every morning, not displayed.</textarea>
+    <div style="display:flex;justify-content:space-between;margin-top:4px">
+      <span style="font-size:10px;color:var(--color-text-info);cursor:pointer">← Back to output</span>
+      <span style="font-size:10px;color:var(--color-text-tertiary)">278 chars</span>
+    </div>
+  </div>`,
+  foot:`<button class="fpbtn gr">Verify and share content ✓</button>`,
+  ann:[
+    {n:1,t:"Output block transitions to an editable textarea — user makes light copy edits."},
+    {n:2,t:"Edit counter (2 edits made) tracks changes vs generated original."},
+    {n:3,t:"'Back to output' link lets user compare edited vs original."},
+    {n:4,t:"'Verify and share content' is the most prominent element in the panel — green CTA."},
+    {n:5,t:"Clicking Verify triggers DOM injection into the Etsy textarea (Step 8)."}
+  ],
+  spec:"The output block transitions to an editable textarea. The user makes light copy adjustments. An edit counter below the field shows how many changes have been made vs the generated original. A 'Back to output' link allows comparison with the unedited version. The green 'Verify and share content' CTA is the most prominent element in the footer and triggers the injection action.",
+  comps:["Editable output textarea (full content editable)","Editing mode badge","Edit counter indicator","Character count (optional, for platform limits)","'Back to output' secondary link","'Verify and share content' green primary CTA button"]
+},
+{
+  title:"Step 8 of 8 — Content Injected",sub:"FieldPost writes content directly into the Etsy field",icon:"on",panel:true,etsy:"filled",taLabel:false,
+  tags:["Injection","Success State","Completion"],
+  body:`<div style="text-align:center;padding:16px 16px 10px">
+    <div style="width:38px;height:38px;border-radius:50%;background:var(--color-background-success);display:flex;align-items:center;justify-content:center;font-size:18px;margin:0 auto 10px;color:var(--color-text-success)">✓</div>
+    <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Content applied</div>
+    <div style="font-size:11px;color:var(--color-text-secondary);line-height:1.55;margin-bottom:14px">Your description has been inserted into the Etsy product form.</div>
+    <div class="fout" style="text-align:left">
+      <div class="flbl">Applied to</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">etsy.com — Product description</div>
+      <div style="font-size:10px;color:var(--color-text-success);margin-top:3px">● Injected successfully</div>
+    </div>
+  </div>`,
+  foot:`<div style="display:flex;gap:7px"><button class="fpbtn bl" style="flex:1;font-size:11px">New content</button><button style="flex:1;padding:9px 0;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:11px;cursor:pointer;color:var(--color-text-secondary)">Close panel</button></div>`,
+  ann:[
+    {n:1,t:"Etsy product description textarea — now filled with approved content (green border)."},
+    {n:2,t:"Panel transitions to success state with confirmation of field written to."},
+    {n:3,t:"'New content' restarts the panel flow for a new session."},
+    {n:4,t:"'Close panel' dismisses the sidebar and returns full width to the Etsy page."}
+  ],
+  spec:"On 'Verify and share content', FieldPost programmatically writes the approved text into the target textarea on the Etsy page using DOM injection. The Etsy textarea fills and shows a green border highlight to confirm injection. The panel transitions to a success state showing the field written to and injection status. Two actions are offered: start a new content session or close the panel.",
+  comps:["DOM textarea injection (programmatic write to target field)","Etsy textarea — filled state with green border highlight","Success state panel view","Injection confirmation card (field label + status badge)","'New content' CTA — restarts flow","'Close panel' dismissal action"]
+}
+];
+
+let cur=0;
+
+function render(){
+  const s=steps[cur];
+  document.getElementById("st-title").textContent=s.title;
+  document.getElementById("st-sub").textContent=s.sub;
+  document.getElementById("fp-icon").className="fpicon "+(s.icon==="on"?"on":"off");
+  document.getElementById("fp-wrap").style.width=s.panel?"360px":"0";
+
+  const ta=document.getElementById("etsy-ta");
+  const lbl=document.getElementById("ta-label");
+  if(s.etsy==="filled"){
+    ta.value=EDITED;ta.className="fpfill";lbl.style.display="none";
+  } else {
+    ta.value="";ta.className=cur>=2?"fphi":"";
+    lbl.style.display=s.taLabel?"block":"none";
+  }
+
+  document.getElementById("panel-body").innerHTML=s.body;
+  document.getElementById("panel-foot").innerHTML=s.foot;
+
+  const tags=document.getElementById("step-type-row");
+  tags.innerHTML=s.tags.map(t=>`<span class="fptag">${t}</span>`).join("");
+
+  const ann=document.getElementById("annots");
+  ann.innerHTML=s.ann.map(a=>`<div class="fpann" style="flex-basis:calc(50% - 4px);min-width:200px"><div class="fpnum">${a.n}</div><span>${a.t}</span></div>`).join("");
+
+  const spec=document.getElementById("spec-area");
+  spec.innerHTML=`<div class="fpspec"><h4>Written UI spec</h4><p>${s.spec}</p></div><div class="fpspec"><h4>Components</h4><ul>${s.comps.map(c=>`<li>${c}</li>`).join("")}</ul></div>`;
+
+  const dots=document.getElementById("st-dots");
+  dots.innerHTML=steps.map((_,i)=>`<div class="fpsdot ${i===cur?"cur":i<cur?"done":""}" onclick="jump(${i})"></div>`).join("");
+
+  document.getElementById("step-counter").textContent=(cur+1)+" / "+steps.length;
+  document.getElementById("prev-btn").disabled=cur===0;
+  document.getElementById("next-btn").disabled=cur===steps.length-1;
+}
+
+function go(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function jump(i){cur=i;render();}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight")go(1);
+  if(e.key==="ArrowLeft")go(-1);
+});
+
+render();
+</script>
+</body>
+</html>
